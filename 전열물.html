@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pin-Radius Optimizer · SST k-ω (Fluent)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .num{appearance:textfield}
+    .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{appearance:none;margin:0}
+    .mono{font-feature-settings:"tnum" on,"lnum" on}
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold">Pin-Radius Optimizer · SST k-ω (ANSYS Fluent)</h1>
+      <p class="text-sm text-gray-600">3D 비압축성 · 정상상태 · SST k-ω · Uniform heat source 가정(25 °C). SI 단위 사용.</p>
+    </header>
+
+    <!-- INPUTS -->
+    <section class="grid md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Battery (셀)</h2>
+        <div class="space-y-2">
+          <label class="block text-xs text-gray-600">길이 Lc [m]
+            <input id="Lc" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.148" />
+          </label>
+          <label class="block text-xs text-gray-600">높이 Hc [m]
+            <input id="Hc" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.090" />
+          </label>
+          <label class="block text-xs text-gray-600">냉각영역 길이 Lcen [m]
+            <input id="Lcen" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.120" />
+          </label>
+          <label class="block text-xs text-gray-600">냉각영역 높이 Hcen [m]
+            <input id="Hcen" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.040" />
+          </label>
+          <label class="block text-xs text-gray-600">두께 tc [m]
+            <input id="tc" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.007" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Air Channel (채널)</h2>
+        <div class="space-y-2">
+          <label class="block text-xs text-gray-600">길이 Lch [m]
+            <input id="Lch" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.120" />
+          </label>
+          <label class="block text-xs text-gray-600">높이 Hch [m]
+            <input id="Hch" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.004" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Module (모듈)</h2>
+        <div class="space-y-2">
+          <label class="block text-xs text-gray-600">LM [m]
+            <input id="LM" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.300" />
+          </label>
+          <label class="block text-xs text-gray-600">WM [m]
+            <input id="WM" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.150" />
+          </label>
+          <label class="block text-xs text-gray-600">HM [m]
+            <input id="HM" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.100" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Electrical (정격)</h2>
+        <div class="space-y-2">
+          <label class="block text-xs text-gray-600">전압 V [V]
+            <input id="V" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="3.7" />
+          </label>
+          <label class="block text-xs text-gray-600">정격용량 Pn [Ah]
+            <input id="Pn_Ah" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="5" />
+          </label>
+          <label class="block text-xs text-gray-600">가정 C-rate [C]
+            <input id="Crate" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="1" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Air & BC (공기/경계, 25 °C)</h2>
+        <div class="space-y-2">
+          <label class="block text-xs text-gray-600">ρ_air [kg/m³]
+            <input id="rho" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="1.184" />
+          </label>
+          <label class="block text-xs text-gray-600">μ_air [Pa·s]
+            <input id="mu" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="1.85e-5" />
+          </label>
+          <label class="block text-xs text-gray-600">c_p,air [J/kg·K]
+            <input id="cp" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="1005" />
+          </label>
+          <label class="block text-xs text-gray-600">k_air [W/m·K]
+            <input id="kair" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.026" />
+          </label>
+          <label class="block text-xs text-gray-600">Inlet Pressure [Pa]
+            <input id="pin" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="101325" />
+          </label>
+          <label class="block text-xs text-gray-600">Outlet Mass Flow [kg/s]
+            <input id="mout" type="number" step="any" class="num w-full rounded-xl border px-3 py-2" value="0.005" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">Notes</h2>
+        <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1">
+          <li>ε 범위: 0.39 ≤ ε ≤ 0.41</li>
+          <li>n: π·Hcen/(4.88·Lch) ≤ n ≤ π·Hcen/(4.72·Lch)</li>
+          <li>Smax = Hcen/n, 0 ≤ R ≤ Smax/2</li>
+          <li>q‴ = (V·Ah·C) / Vol [W/m³] (Uniform heat source)</li>
+          <li>Δp: Ergun 유사식(설계 스크리닝용)</li>
+          <li>Polyhedral 격자, 셀수 &lt; 10,000 권장</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ACTIONS -->
+    <section class="flex flex-wrap gap-3">
+      <button id="run" class="px-4 py-2 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700">계산 실행</button>
+      <button id="dljou" class="px-4 py-2 bg-emerald-600 text-white rounded-xl shadow hover:bg-emerald-700" disabled>Fluent Journal 다운로드</button>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="font-semibold mb-3">Results (계산 결과)</h2>
+      <div id="res" class="grid md:grid-cols-2 gap-4 text-sm"></div>
+    </section>
+
+    <!-- GUIDE -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="font-semibold mb-3">모델링 가이드</h2>
+      <ol class="list-decimal pl-5 text-sm space-y-1">
+        <li>SST k-ω 활성화, Energy 활성화, 작동압력 101325 Pa.</li>
+        <li>공기 25 °C 물성 입력, 배터리 고체영역에 균일 q‴ 부여.</li>
+        <li>Inlet=대기압, Outlet=질량유량; 초기 온도 25 °C.</li>
+        <li>벽함수(y⁺≈30–100) 또는 정밀(y⁺≈1) 선택—셀 수 제약 고려.</li>
+        <li>채널 간 Δp 편차 개선 여부는 Fluent 결과로 검증.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const fmt = (v, d=6)=> (isFinite(v)? Number(v).toFixed(d): '—');
+
+    function calc(){
+      const Hcen = +$('Hcen').value; const Lch = +$('Lch').value; const Hch = +$('Hch').value;
+      const Lc = +$('Lc').value; const Hc = +$('Hc').value; const tc = +$('tc').value;
+      const V = +$('V').value; const Ah = +$('Pn_Ah').value; const C = Math.max(1e-9, +$('Crate').value);
+      const rho = +$('rho').value; const mu = +$('mu').value; const cp = +$('cp').value; const kair = +$('kair').value;
+      const pin = +$('pin').value; const mout = +$('mout').value;
+
+      // n bounds
+      const nLow = Math.PI * Hcen / (4.88 * Lch);
+      const nHigh = Math.PI * Hcen / (4.72 * Lch);
+      const nMin = Math.ceil(nLow);
+      const nMax = Math.floor(nHigh);
+      let n = null; const cand=[]; for(let i=nMin;i<=nMax;i++) cand.push(i);
+      if(cand.length>0){ n = cand[Math.floor(cand.length/2)]; } else { const mid=0.5*(nLow+nHigh); n=Math.max(1, Math.round(mid)); }
+
+      // Smax and R range
+      const Smax = Hcen / n; const Rmin = 0; const Rmax = Smax/2;
+
+      // epsilon vs R (per unit depth)
+      const Ceps = n * Math.PI / (Hcen * Lch);
+      const epsAt = (R)=> 1 - Ceps * R * R;
+
+      const epsLower=0.39, epsUpper=0.41, epsTarget=0.40;
+      let Rstar = Math.sqrt(Math.max(0,(1-epsTarget)/Ceps));
+      if(Rstar < Rmin) Rstar = Rmin; if(Rstar > Rmax) Rstar = Rmax;
+      const epsStar = epsAt(Rstar);
+
+      // Δp estimate (Ergun-like)
+      const A = Hch * 1.0; // per unit depth (z=1 m)
+      const v = A>0? mout/(rho*A):0;
+      const dp = (R)=>{
+        const eps = epsAt(R); const dp_d = 2*R; const eps3 = Math.max(1e-12, Math.pow(eps,3));
+        const termA = 150*mu*Math.pow(1-eps,2)/(eps3*Math.max(dp_d*dp_d,1e-12));
+        const termB = 1.75*rho*(1-eps)/(eps3*Math.max(dp_d,1e-12));
+        return (termA*v + termB*v*v) * Lch; // Pa
+      };
+      const dP_est = dp(Rstar);
+
+      // Heat source (uniform)
+      const Vol = Math.max(1e-12, Lc*Hc*tc);
+      const qVolW = (V*Ah*C)/Vol; // W/m3
+      const qJ = (V*Ah*3600)/Vol; // J/m3 (정보용)
+
+      // Fill results UI
+      const within = (n>=nMin && n<=nMax);
+      const res = `
+        <div>
+          <div class='mb-2'><div class='font-medium'>핀 개수 n (정수)</div>
+            <p>n_low = ${fmt(nLow,3)}, n_high = ${fmt(nHigh,3)}</p>
+            <p>정수 후보: ${nMin} … ${nMax} ${within? '(내 포함)':'(근사 선택)'}</p>
+            <p class='font-semibold'>선정 n = ${n}</p>
+          </div>
+          <div class='mb-2'><div class='font-medium'>간격 Smax & 반경 범위</div>
+            <p>Smax = ${fmt(Smax)} m</p>
+            <p>R ∈ [0, ${fmt(Rmax)}] m</p>
+          </div>
+          <div class='mb-2'><div class='font-medium'>공극률(ε) 범위</div>
+            <p>ε(R_max) = ${fmt(epsAt(Rmax),4)}, ε(R_min)= ${fmt(epsAt(Rmin),4)}</p>
+            <p>요구: 0.39 ≤ ε ≤ 0.41</p>
+          </div>
+        </div>
+        <div>
+          <div class='mb-2'><div class='font-medium'>최적 반경 제안 (ε≈0.40)</div>
+            <p>R* = ${fmt(Rstar)} m → ε(R*) ≈ <b>${fmt(epsStar,4)}</b></p>
+          </div>
+          <div class='mb-2'><div class='font-medium'>압력강하 추정 (참고)</div>
+            <p>v (superficial) ≈ ${fmt(v,4)} m/s</p>
+            <p>Δp_est ≈ <b>${fmt(dP_est,0)}</b> Pa (Ergun proxy)</p>
+          </div>
+          <div class='mb-2'><div class='font-medium'>균일 열원 (Uniform heat source)</div>
+            <p>q‴ ≈ <b>${fmt(qVolW,2)}</b> W/m³ (C=${C})</p>
+            <p class='text-gray-500'>에너지 밀도 ≈ ${fmt(qJ,0)} J/m³</p>
+          </div>
+        </div>`;
+      $('res').innerHTML = res;
+
+      // Prepare Fluent journal skeleton
+      const jou = [
+        "; Fluent Journal — SST k-ω, steady, incompressible, poly mesh",
+        "; Auto-generated. 검토 후 사용하세요.",
+        "/file/set-batch-options yes",
+        "/define/models/energy yes",
+        "/define/models/viscous sstkomega yes",
+        "/define/operating-conditions/operating-pressure 101325",
+        "; Materials: air @25C",
+        `/define/materials change-create air air yes constant ${rho} ${mu} ${cp} ${kair} 0`,
+        "; Battery solid zone with uniform heat source",
+        "/define/materials change-create lithium_cell solid yes isotropic 1 1 1 1",
+        "/define/boundary-conditions fluid air-zone air",
+        "/define/boundary-conditions solid cell-zone lithium_cell",
+        `; Volumetric heat source (W/m^3) on cell-zone
+/define/source-terms cell-zone volumetric-heat-generation yes ${qVolW}`,
+        "; Boundaries",
+        `/define/boundary-conditions pressure-inlet inlet yes no no ${pin} 0 0 0 0 0 0`,
+        `/define/boundary-conditions mass-flow-outlet outlet yes ${mout} 0 0 0 0 0 0`,
+        "; Initialize & iterate",
+        "/solve/initialize/hyb-initialization",
+        "/solve/iterate 500",
+        `; Design summary: n=${n}, Smax=${Smax}, R*=${Rstar}, eps≈${epsStar}, v≈${v}, dP_est≈${dP_est} Pa`,
+      ].join('
+');
+
+      $('dljou').onclick = ()=>{
+        const blob = new Blob([jou], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'fluent_sst_uniform_heat_source.jou'; a.click();
+        URL.revokeObjectURL(url);
+      };
+      $('dljou').disabled = false;
+    }
+
+    $('run').addEventListener('click', calc);
+  </script>
+</body>
+</html>
